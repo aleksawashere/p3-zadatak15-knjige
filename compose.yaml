@@ -1,0 +1,38 @@
+name: knjige
+
+services:
+  web:
+    build: .
+    image: knjige-web
+    container_name: knjige-app
+    # ZAHTEV 2: env fajl i port
+
+    networks:
+      - knjige-mreza
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    # ZAHTEV 2: web se pokreće tek kada je baza zdrava
+
+  database:
+    image: postgres:17
+    container_name: knjige-baza
+    env_file:
+      - ./env/database.env
+    networks:
+      - knjige-mreza
+    # ZAHTEV 2: volumen za podatke
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U student -d knjige"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  knjige-mreza:
+    name: knjige-mreza
+
+volumes:
+  # ZAHTEV 2: deklaracija volumena
