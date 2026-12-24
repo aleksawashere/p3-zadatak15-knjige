@@ -6,7 +6,10 @@ services:
     image: knjige-web
     container_name: knjige-app
     # ZAHTEV 2: env fajl i port
-
+    env_file:
+      - ./env/web.env
+    ports:
+      - "8080:3000"
     networks:
       - knjige-mreza
     volumes:
@@ -14,6 +17,9 @@ services:
       - /app/node_modules
       - /app/.next
     # ZAHTEV 2: web se pokreće tek kada je baza zdrava
+    depends_on:
+      database:
+        condition: service_healthy
 
   database:
     image: postgres:17
@@ -23,7 +29,8 @@ services:
     networks:
       - knjige-mreza
     # ZAHTEV 2: volumen za podatke
-
+    volumes:
+      - knjige-pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U student -d knjige"]
       interval: 10s
@@ -36,3 +43,4 @@ networks:
 
 volumes:
   # ZAHTEV 2: deklaracija volumena
+  knjige-pgdata:
