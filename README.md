@@ -1,6 +1,6 @@
 # Test 24.12. – Knjige (rekonstrukcija)
 
-ITEH P3, zadatak 15 iz zbirke. Prema prepričavanju studenta sa prvog testa. Projekat, tekst i raspodela poena su naši., 60 minuta.
+ITEH P3, zadatak 15 iz zbirke. Prema prepričavanju studenta sa prvog testa. Projekat, tekst i raspodela poena su naši. Vreme: 60 minuta.
 
 ```bash
 git clone https://github.com/aleksawashere/p3-zadatak15-knjige.git
