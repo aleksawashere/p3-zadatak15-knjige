@@ -24,6 +24,12 @@ def run(*a, t=30):
 def ok(n, poeni, uslov, opis):
     if uslov: B[n] += poeni
     else: FALI[n].append(opis)
+# tekst se poredi i sa i bez naših slova (č ili c, đ ili dj ...), jer VM ima samo englesku tastaturu
+def slova(t):
+    for a, b in ("čc", "ćc", "žz", "šs", "đd", "ČC", "ĆC", "ŽZ", "ŠS", "ĐD"): t = t.replace(a, b)
+    return t.replace("dj", "d").replace("Dj", "D")
+class Tekst(str):
+    def __contains__(self, x): return slova(x) in slova(str(self))
 def citaj(p):
     try: return open(p, encoding="utf-8").read()
     except OSError: return ""
@@ -43,7 +49,7 @@ def strana(p, k=None):
     # samo vidljiv tekst: bez skripti, komentara i tagova
     t = re.sub(r"(?s)<script.*?</script>|<!--.*?-->", "", t)
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)).replace("&quot;", '"').replace("&amp;", "&")
-def greska(o, tekst): return isinstance(o[1], dict) and o[1].get("error") == tekst
+def greska(o, tekst): return isinstance(o[1], dict) and slova(str(o[1].get("error"))) == slova(tekst)
 def ima_gresku(o): return isinstance(o[1], dict) and bool(o[1].get("error"))
 def kolone(t):
     r = {}
@@ -116,7 +122,7 @@ ok(6, 1, re.search(r"fetch\(\s*[\"'`]/api/books[\"'`]", L) and "setBooks(" in L,
 ok(6, 1, re.search(r"\.ok\b|\.status\b", L) and "setError(" in L, "handleLoad: obrada greške")
 ok(7, 1, "/api/books/" in D and "DELETE" in D and re.search(r"setBooks\([\s\S]*\.filter\(", D), "handleDelete: DELETE i prev.filter")
 ok(7, 1, re.search(r"\.ok\b|\.status\b", D) and "setError(" in D, "handleDelete: obrada greške")
-ok(8, 1, re.search(r"onDelete\s*:", k) and re.search(r"onClick=\{[^}]*onDelete", k) and "Obriši" in k, "BookCard: prop onDelete i dugme Obriši")
+ok(8, 1, re.search(r"onDelete\s*:", k) and re.search(r"onClick=\{[^}]*onDelete", k) and "Obriši" in Tekst(k), "BookCard: prop onDelete i dugme Obriši")
 ok(8, 1, re.search(r"books\.map\(", t) and re.search(r"<BookCard[\s\S]*onDelete=\{[\s\S]*handleDelete", t), "BooksClient: BookCard za svaku knjigu, sa onDelete")
 # 9 Git
 ok(9, 2, na, f"trenutna grana {grana}")
